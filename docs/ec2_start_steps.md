@@ -6,8 +6,9 @@
 
 
 2. **Update AWS Security Group (`fde-db-sg`) if your Wi-Fi/hotspot IP changed**
+* Run `curl.exe -4 ifconfig.me` in PowerShell to get your exact IPv4 address.
 * Go to **Security Groups** → **`fde-db-sg`** → **Edit inbound rules**.
-* Update **Port 22 (SSH)** and **Port 1433 (MSSQL)** to **My IP** (or your exact IPv4 `/32` from `curl.exe -4 ifconfig.me`) → **Save rules**.
+* Update **Port 22 (SSH)** and **Port 1433 (MSSQL)** to **My IP** (or `<YOUR_IP>/32`) → **Save rules**.
 * *Leave the `fde-app-sg` rule on port 1433 untouched.*
 
 
@@ -18,7 +19,26 @@ ssh -i "db-key.pem" ubuntu@<NEW_PUBLIC_IP>
 
 ```
 
-4. **Update your local project `.env` file**
+
+Once logged in, check if the container is running and start it if needed:
+```bash
+docker ps
+docker start legacy-mssql
+
+```
+
+
+*Verification:* `docker ps` shows `legacy-mssql` with status **`Up`** and ports **`0.0.0.0:1433->1433/tcp`**.
+
+4. **Test connectivity from PowerShell**
+```powershell
+Test-NetConnection -ComputerName <NEW_PUBLIC_IP> -Port 1433
+
+```
+
+
+*Verification:* You should see **`TcpTestSucceeded : True`**. *(If it says `False`, double-check Step 2 and Step 3, or switch to your phone hotspot.)*
+5. **Update your local project `.env` file**
 Change only the host IP to the new one:
 ```env
 SQL_SERVER_HOST=<NEW_PUBLIC_IP>
@@ -26,20 +46,13 @@ SQL_SERVER_HOST=<NEW_PUBLIC_IP>
 ```
 
 
-5. **Update your VS Code MSSQL connection**
+6. **Update your VS Code MSSQL connection**
 * In the **SQL Server** sidebar, right-click **`cloud-legacy-mssql`** → **Edit Connection**.
 * Replace **Server name** with `<NEW_PUBLIC_IP>` (keep Port `1433`, User `sa`, and **Trust server certificate** checked) and reconnect.
+* *Verification:* The dot next to `cloud-legacy-mssql` turns green.
 
 
-6. **Quick connectivity test (if Python or VS Code times out)**
-```powershell
-Test-NetConnection -ComputerName <NEW_PUBLIC_IP> -Port 1433
-
-```
-
-
-*You should see `TcpTestSucceeded : True`. (If campus Wi-Fi blocks port 1433, switch to your phone hotspot.)*
 
 ---
 
-**When you're done working:** Go to **EC2 Console** → **`db-server`** → **Instance state** → **Stop instance** 
+**When you're done working:** Go to **EC2 Console** → **`db-server`** → **Instance state** → **Stop instance**

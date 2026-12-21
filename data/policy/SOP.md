@@ -1,6 +1,6 @@
 # Southern California Logistics Operations
 ## Standard Operating Procedure (SOP): Cold-Chain & Transit Anomalies
-**Version:** 2.4 | **Effective Date:** Jan 2021 | **Confidentiality:** Internal Operations Only
+**Version:** 2.4 | **Effective Date:** Dec 2026 | **Confidentiality:** Internal Operations Only
 
 ### 1. Temperature Control & Spoilage Prevention (Cold-Chain)
 All refrigerated fleets must maintain strict IoT temperature compliance to prevent cargo spoilage.
